@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nirma D — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #F4F0E8;
+      --warm-white: #FDFBF7;
+      --ink: #18160F;
+      --ink-muted: #6A655E;
+      --ink-subtle: #ADA8A0;
+      --teal: #25736A;
+      --teal-light: #35978D;
+      --teal-pale: #E8F3F1;
+      --gold: #B8883A;
+      --line: #E0DBD2;
+    }
+ 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--warm-white);
+      color: var(--ink);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+ 
+    /* ═══════════════════════════
+       NAV
+    ═══════════════════════════ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.3rem 4rem;
+      background: rgba(253,251,247,0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+ 
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+ 
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+ 
+    .nav-links a {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+ 
+    .nav-links a:hover { color: var(--teal); }
+ 
+    /* ═══════════════════════════
+       HERO
+    ═══════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+ 
+    /* Left: text content */
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10rem 4rem 5rem 4rem;
+    }
+ 
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+ 
+    .eyebrow-line { width: 36px; height: 1px; background: var(--teal); flex-shrink: 0; }
+ 
+    .hero-eyebrow span {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+ 
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.8rem, 5.5vw, 6.5rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+ 
+    .hero h1 em {
+      font-style: italic;
+      color: var(--teal);
+      display: block;
+    }
+ 
+    .hero-tagline {
+      margin-top: 2rem;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.85;
+      max-width: 440px;
+    }
+ 
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--line);
+    }
+ 
+    .stat-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+ 
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-top: 0.35rem;
+    }
+ 
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+ 
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-block;
+    }
+ 
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,115,106,0.25); }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-2px); }
+ 
+    /* Right: image collage panel */
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+    }
+ 
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(37,115,106,0.08) 0%, transparent 60%);
+      z-index: 1;
+      pointer-events: none;
+    }
+ 
+    .hero-collage {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
+      height: 100%;
+      gap: 3px;
+    }
+ 
+    .collage-img {
+      overflow: hidden;
+      position: relative;
+    }
+ 
+    .collage-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.55) brightness(0.95);
+      transition: filter 0.5s ease, transform 0.5s ease;
+    }
+ 
+    .collage-img:hover img {
+      filter: saturate(0.9) brightness(1);
+      transform: scale(1.04);
+    }
+ 
+    /* Make the first image span both rows */
+    .collage-img:first-child {
+      grid-row: 1 / 3;
+    }
+ 
+    .hero-right-label {
+      position: absolute;
+      bottom: 2rem;
+      left: 2rem;
+      z-index: 2;
+      background: rgba(253,251,247,0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      padding: 1rem 1.5rem;
+    }
+ 
+    .hero-right-label .label-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--teal);
+      line-height: 1;
+    }
+ 
+    .hero-right-label .label-sub {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+ 
+    /* ═══════════════════════════
+       SECTIONS
+    ═══════════════════════════ */
+    section { padding: 6rem 4rem; }
+ 
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+ 
+    .section-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      color: var(--teal);
+      font-style: italic;
+      flex-shrink: 0;
+    }
+ 
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.9rem, 3vw, 2.8rem);
+      font-weight: 300;
+      letter-spacing: -0.01em;
+    }
+ 
+    .section-line { flex: 1; height: 1px; background: var(--line); }
+ 
+    /* ═══════════════════════════
+       SKILLS
+    ═══════════════════════════ */
+    .skills-section { background: var(--cream); }
+ 
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+ 
+    .skill-cell {
+      background: var(--cream);
+      padding: 2rem 2rem;
+      transition: background 0.25s;
+    }
+ 
+    .skill-cell:hover { background: var(--warm-white); }
+ 
+    .skill-category {
+      font-size: 0.63rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1rem;
+    }
+ 
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+ 
+    .skill-tag {
+      font-size: 0.77rem;
+      color: var(--ink);
+      background: var(--warm-white);
+      border: 1px solid var(--line);
+      padding: 0.26rem 0.72rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+ 
+    .skill-cell:hover .skill-tag { border-color: var(--teal); color: var(--teal); }
+ 
+    /* ═══════════════════════════
+       PROJECTS
+    ═══════════════════════════ */
+    .projects-section { background: var(--warm-white); }
+ 
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+ 
+    .project-card {
+      background: var(--warm-white);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .project-card:hover { background: var(--teal-pale); }
+ 
+    .project-img-wrap {
+      overflow: hidden;
+      height: 210px;
+      flex-shrink: 0;
+    }
+ 
+    .project-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.45) brightness(0.88);
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+ 
+    .project-card:hover .project-img {
+      filter: saturate(0.8) brightness(1);
+      transform: scale(1.04);
+    }
+ 
+    .project-body {
+      padding: 2.2rem 2.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+ 
+    .project-idx {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--line);
+      line-height: 1;
+      transition: color 0.25s;
+    }
+ 
+    .project-card:hover .project-idx { color: var(--teal); }
+ 
+    .project-name {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+ 
+    .project-desc {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      line-height: 1.72;
+      flex: 1;
+    }
+ 
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+ 
+    .project-stack {
+      font-size: 0.63rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+ 
+    .project-arrow {
+      font-size: 1rem;
+      color: var(--ink-subtle);
+      transition: color 0.2s, transform 0.2s;
+    }
+ 
+    .project-card:hover .project-arrow { color: var(--teal); transform: translateX(5px); }
+ 
+    /* ═══════════════════════════
+       CERTIFICATIONS
+    ═══════════════════════════ */
+    .certs-section { background: var(--ink); color: var(--cream); }
+    .certs-section .section-title { color: var(--cream); }
+    .certs-section .section-num { color: var(--gold); }
+    .certs-section .section-line { background: #2C2B26; }
+ 
+    .certs-list { display: flex; flex-direction: column; }
+ 
+    .cert-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.6rem 0;
+      border-top: 1px solid #28271F;
+      transition: padding-left 0.2s;
+    }
+ 
+    .cert-row:last-child { border-bottom: 1px solid #28271F; }
+    .cert-row:hover { padding-left: 0.5rem; }
+ 
+    .cert-name { font-size: 0.93rem; font-weight: 400; color: var(--cream); }
+ 
+    .cert-issuer {
+      font-size: 0.72rem;
+      color: #585650;
+      margin-top: 0.22rem;
+      letter-spacing: 0.04em;
+    }
+ 
+    .cert-badge {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid #353430;
+      padding: 0.28rem 0.78rem;
+      white-space: nowrap;
+    }
+ 
+    /* ═══════════════════════════
+       FOOTER
+    ═══════════════════════════ */
+    footer {
+      background: var(--warm-white);
+      border-top: 1px solid var(--line);
+      padding: 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+ 
+    .footer-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 300;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+ 
+    .footer-left p { font-size: 0.82rem; color: var(--ink-muted); }
+ 
+    .footer-links { display: flex; flex-direction: column; gap: 0.7rem; align-items: flex-end; }
+ 
+    .footer-links a {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+ 
+    .footer-links a:hover { color: var(--teal); }
+ 
+    .link-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+ 
+    /* ═══════════════════════════
+       ANIMATIONS
+    ═══════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+ 
+    .hero-eyebrow { animation: fadeUp 0.55s 0.1s ease both; }
+    .hero h1      { animation: fadeUp 0.65s 0.22s ease both; }
+    .hero-tagline { animation: fadeUp 0.55s 0.38s ease both; }
+    .hero-stats   { animation: fadeUp 0.55s 0.5s ease both; }
+    .hero-actions { animation: fadeUp 0.55s 0.62s ease both; }
+    .hero-right   { animation: fadeIn 0.9s 0.1s ease both; }
+ 
+    /* ═══════════════════════════
+       RESPONSIVE
+    ═══════════════════════════ */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .nav-links { gap: 1.4rem; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { padding: 7rem 2rem 3rem; }
+      .hero-right { height: 300px; }
+      section { padding: 4rem 2rem; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      footer { padding: 3rem 2rem; flex-direction: column; align-items: flex-start; }
+      .footer-links { align-items: flex-start; }
+    }
+ 
+    @media (max-width: 600px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+ 
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Nirma D.</a>
+    <ul class="nav-links">
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#certifications">Certifications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+ 
+  <!-- HERO -->
+  <header class="hero">
+ 
+    <!-- Left: intro text -->
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <div class="eyebrow-line"></div>
+        <span>Computer Science Engineer &nbsp;·&nbsp; Bengaluru</span>
+      </div>
+ 
+      <h1>
+        Nirma
+        <em>D.</em>
+      </h1>
+ 
+      <p class="hero-tagline">
+        B.E. Computer Science student at Vemana Institute of Technology,
+        graduating 2026. Passionate about machine learning, deep learning,
+        and building data-driven systems that solve meaningful real-world problems.
+      </p>
+ 
+      <div class="hero-stats">
+        <div>
+          <div class="stat-val">9.1</div>
+          <div class="stat-label">CGPA</div>
+        </div>
+        <div>
+          <div class="stat-val">2026</div>
+          <div class="stat-label">Graduating</div>
+        </div>
+        <div>
+          <div class="stat-val">5+</div>
+          <div class="stat-label">Certifications</div>
+        </div>
+      </div>
+ 
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+      </div>
+    </div>
+ 
+    <!-- Right: image collage -->
+    <div class="hero-right">
+      <div class="hero-collage">
+        <div class="collage-img">
+          <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=900&q=80" alt="Agricultural field"/>
+        </div>
+        <div class="collage-img">
+          <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80" alt="Data visualization"/>
+        </div>
+        <div class="collage-img">
+          <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600&q=80" alt="Music studio"/>
+        </div>
+      </div>
+      <div class="hero-right-label">
+        <div class="label-val">VIT</div>
+        <div class="label-sub">Bengaluru · CSE · 2026</div>
+      </div>
+    </div>
+ 
+  </header>
+ 
+  <!-- SKILLS -->
+  <section class="skills-section" id="skills">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Skills & Technologies</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cell">
+        <p class="skill-category">Languages</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">C++</span>
+          <span class="skill-tag">C</span>
+          <span class="skill-tag">JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <p class="skill-category">ML / AI Frameworks</p>
+        <div class="skill-tags">
+          <span class="skill-tag">TensorFlow</span>
+          <span class="skill-tag">PyTorch</span>
+          <span class="skill-tag">Scikit-learn</span>
+          <span class="skill-tag">Pandas</span>
+          <span class="skill-tag">NumPy</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <p class="skill-category">Web Technologies</p>
+        <div class="skill-tags">
+          <span class="skill-tag">HTML</span>
+          <span class="skill-tag">CSS</span>
+          <span class="skill-tag">Flask</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <p class="skill-category">Databases</p>
+        <div class="skill-tags">
+          <span class="skill-tag">SQL</span>
+          <span class="skill-tag">SQLite</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <p class="skill-category">Core Concepts</p>
+        <div class="skill-tags">
+          <span class="skill-tag">DSA</span>
+          <span class="skill-tag">OOP</span>
+          <span class="skill-tag">Deep Learning</span>
+          <span class="skill-tag">CNN / RNN</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <p class="skill-category">Tools</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">GitHub</span>
+          <span class="skill-tag">VS Code</span>
+          <span class="skill-tag">Tableau</span>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- PROJECTS -->
+  <section class="projects-section" id="projects">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-grid">
+ 
+      <a href="https://github.com/Nirmad11" class="project-card">
+        <div class="project-img-wrap">
+          <img class="project-img" src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=900&q=80" alt="Agricultural crop field"/>
+        </div>
+        <div class="project-body">
+          <div class="project-idx">01</div>
+          <p class="project-name">Crop Planning, Recommendations & Yield Estimation</p>
+          <p class="project-desc">ML system that recommends suitable crops and predicts agricultural yield using historical data and real-time weather information. Built a full pipeline — data preprocessing, model training, and result visualization using Python and Flask.</p>
+          <div class="project-footer">
+            <span class="project-stack">Python · Flask · ML · Data Viz</span>
+            <span class="project-arrow">→</span>
+          </div>
+        </div>
+      </a>
+ 
+      <a href="https://github.com/Nirmad11" class="project-card">
+        <div class="project-img-wrap">
+          <img class="project-img" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=900&q=80" alt="Music studio audio equipment"/>
+        </div>
+        <div class="project-body">
+          <div class="project-idx">02</div>
+          <p class="project-name">Music Genre Classification from Audio Sequences</p>
+          <p class="project-desc">Deep learning system to classify music tracks into genres using the GTZAN dataset. Extracted MFCCs and Mel Spectrograms and trained CNN, RNN, and Hybrid CNN-RNN models with TensorFlow/Keras. Evaluated using accuracy metrics and confusion matrices.</p>
+          <div class="project-footer">
+            <span class="project-stack">TensorFlow · CNN · RNN · Audio ML</span>
+            <span class="project-arrow">→</span>
+          </div>
+        </div>
+      </a>
+ 
+    </div>
+  </section>
+ 
+  <!-- CERTIFICATIONS -->
+  <section class="certs-section" id="certifications">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Certifications & Awards</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="certs-list">
+      <div class="cert-row">
+        <div>
+          <p class="cert-name">Programming in Java</p>
+          <p class="cert-issuer">NPTEL &nbsp;·&nbsp; 2023</p>
+        </div>
+        <span class="cert-badge">Certified</span>
+      </div>
+      <div class="cert-row">
+        <div>
+          <p class="cert-name">Cloud Computing</p>
+          <p class="cert-issuer">Infosys Springboard</p>
+        </div>
+        <span class="cert-badge">Certified</span>
+      </div>
+      <div class="cert-row">
+        <div>
+          <p class="cert-name">Generative AI</p>
+          <p class="cert-issuer">Infosys Springboard</p>
+        </div>
+        <span class="cert-badge">Certified</span>
+      </div>
+      <div class="cert-row">
+        <div>
+          <p class="cert-name">Basics of Python</p>
+          <p class="cert-issuer">Infosys Springboard</p>
+        </div>
+        <span class="cert-badge">Certified</span>
+      </div>
+      <div class="cert-row">
+        <div>
+          <p class="cert-name">Academic Excellence Award</p>
+          <p class="cert-issuer">Vemana Institute of Technology &nbsp;·&nbsp; 2022–2024</p>
+        </div>
+        <span class="cert-badge">Award</span>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- FOOTER / CONTACT -->
+  <footer id="contact">
+    <div class="footer-left">
+      <h2>Let's connect.</h2>
+      <p>Open to software development & data-driven roles.</p>
+    </div>
+    <div class="footer-links">
+      <a href="mailto:nirmadnirmad@gmail.com">
+        <span class="link-label">Email</span>
+        nirmadnirmad@gmail.com
+      </a>
+      <a href="tel:+919900274671">
+        <span class="link-label">Phone</span>
+        +91 99002 74671
+      </a>
+      <a href="https://linkedin.com/in/nirma-d-9028a0308" target="_blank">
+        <span class="link-label">LinkedIn</span>
+        nirma-d-9028a0308
+      </a>
+      <a href="https://github.com/Nirmad11" target="_blank">
+        <span class="link-label">GitHub</span>
+        github.com/Nirmad11
+      </a>
+    </div>
+  </footer>
+ 
+</body>
+</html>
+ 

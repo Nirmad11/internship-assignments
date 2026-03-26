@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Luma — Design Together, Ship Faster</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&family=Epilogue:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ════════════════════════════════
+       DESIGN TOKENS
+    ════════════════════════════════ */
+    :root {
+      --bg:         #F7F4EE;
+      --bg2:        #EDE9DF;
+      --bg3:        #E4DFD4;
+      --white:      #FDFCFA;
+      --ink:        #1A1714;
+      --ink2:       #6B6560;
+      --ink3:       #AEA9A2;
+      --accent:     #D94F2B;
+      --accent2:    #F06040;
+      --accent-pale:#FAE8E3;
+      --teal:       #1E8A7A;
+      --teal-pale:  #E0F4F1;
+      --border:     #DDD8CF;
+      --border2:    #CAC4BA;
+ 
+      --shadow-sm:  0 1px 3px rgba(26,23,20,.07), 0 1px 0 rgba(26,23,20,.04);
+      --shadow-md:  0 4px 16px rgba(26,23,20,.08), 0 1px 0 var(--border);
+      --shadow-lg:  0 16px 48px rgba(26,23,20,.11), 0 1px 0 var(--border);
+ 
+      --ease: cubic-bezier(.22,1,.36,1);
+      --r-sm: 6px;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-xl: 28px;
+    }
+ 
+    /* ════════════════════════════════
+       RESET
+    ════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+ 
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Epilogue', sans-serif;
+      font-weight: 300;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+ 
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+ 
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none; opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+ 
+    /* ════════════════════════════════
+       UTILITY
+    ════════════════════════════════ */
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 3rem;
+    }
+ 
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      font-family: 'Syne Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+    }
+ 
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px; height: 1px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+ 
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+ 
+    .section-sub {
+      font-size: .95rem;
+      color: var(--ink2);
+      line-height: 1.8;
+      max-width: 520px;
+      margin-top: .9rem;
+    }
+ 
+    /* ════════════════════════════════
+       BUTTONS
+    ════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      padding: .82rem 1.7rem;
+      border-radius: var(--r-sm);
+      transition: all .22s var(--ease);
+      white-space: nowrap;
+    }
+ 
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; fill: currentColor; }
+ 
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 0 rgba(0,0,0,.12) inset, 0 4px 12px rgba(217,79,43,.22);
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217,79,43,.3); }
+ 
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border2);
+    }
+    .btn-outline:hover { border-color: var(--ink2); background: var(--bg2); transform: translateY(-2px); }
+ 
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink2);
+      padding-left: 0; padding-right: 0;
+    }
+    .btn-ghost:hover { color: var(--ink); }
+ 
+    .btn-white {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-white:hover { background: var(--bg2); transform: translateY(-1px); }
+ 
+    /* ════════════════════════════════
+       NAV
+    ════════════════════════════════ */
+    .nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(247,244,238,.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      animation: slideDown .5s var(--ease) both;
+    }
+ 
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      gap: 1.5rem;
+    }
+ 
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      flex-shrink: 0;
+    }
+ 
+    .brand-mark {
+      width: 30px; height: 30px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+ 
+    .brand-mark svg { width: 15px; height: 15px; fill: #fff; }
+ 
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+ 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: .15rem;
+      flex: 1;
+      justify-content: center;
+    }
+ 
+    .nav-links a {
+      font-family: 'Syne', sans-serif;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .02em;
+      color: var(--ink2);
+      padding: .45rem .95rem;
+      border-radius: var(--r-sm);
+      transition: background .15s, color .15s;
+    }
+ 
+    .nav-links a:hover { background: var(--bg2); color: var(--ink); }
+    .nav-links a.active { color: var(--ink); }
+ 
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      flex-shrink: 0;
+    }
+ 
+    .nav-login {
+      font-family: 'Syne', sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--ink2);
+      padding: .45rem .9rem;
+      border-radius: var(--r-sm);
+      transition: background .15s, color .15s;
+    }
+ 
+    .nav-login:hover { background: var(--bg2); color: var(--ink); }
+ 
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: var(--r-sm);
+      transition: background .15s;
+    }
+    .hamburger:hover { background: var(--bg2); }
+    .hamburger span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: all .25s var(--ease); }
+ 
+    /* Mobile drawer */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: .25rem;
+      padding: 1rem 1.25rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+ 
+    .mobile-menu.open { display: flex; }
+ 
+    .mobile-menu a {
+      font-family: 'Syne', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--ink2);
+      padding: .65rem .75rem;
+      border-radius: var(--r-sm);
+      transition: background .15s, color .15s;
+    }
+ 
+    .mobile-menu a:hover { background: var(--bg2); color: var(--ink); }
+ 
+    .mobile-menu-footer {
+      display: flex;
+      gap: .6rem;
+      margin-top: .5rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--border);
+    }
+ 
+    .mobile-menu-footer .btn { flex: 1; }
+ 
+    /* ════════════════════════════════
+       HERO SECTION
+    ════════════════════════════════ */
+    .hero {
+      padding: 5rem 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    /* Decorative grid */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: .3;
+      mask-image: radial-gradient(ellipse 80% 60% at 60% 50%, black 10%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 60% 50%, black 10%, transparent 70%);
+      pointer-events: none;
+    }
+ 
+    /* Orange glow */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -120px; right: -80px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(217,79,43,.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+ 
+    .hero-inner {
+      display: flex;
+      align-items: center;
+      gap: 5rem;
+      position: relative; z-index: 1;
+    }
+ 
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 580px;
+    }
+ 
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--accent-pale);
+      border: 1px solid rgba(217,79,43,.18);
+      border-radius: 999px;
+      padding: .32rem .9rem .32rem .4rem;
+      margin-bottom: 2rem;
+      width: fit-content;
+      animation: fadeUp .5s .08s var(--ease) both;
+    }
+ 
+    .kicker-dot {
+      width: 20px; height: 20px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+ 
+    .kicker-dot svg { width: 9px; height: 9px; fill: #fff; }
+ 
+    .kicker-text {
+      font-family: 'Syne', sans-serif;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      color: var(--accent);
+    }
+ 
+    .hero-h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 5.5vw, 5.2rem);
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      color: var(--ink);
+      animation: fadeUp .6s .18s var(--ease) both;
+    }
+ 
+    .hero-h1 .italic { font-style: italic; color: var(--accent); }
+    .hero-h1 .outline {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--border2);
+      display: block;
+      transition: -webkit-text-stroke-color .35s;
+    }
+    .hero-h1:hover .outline { -webkit-text-stroke-color: var(--ink3); }
+ 
+    .hero-p {
+      font-size: 1rem;
+      color: var(--ink2);
+      line-height: 1.85;
+      max-width: 440px;
+      margin-top: 1.8rem;
+      animation: fadeUp .6s .3s var(--ease) both;
+    }
+ 
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .85rem;
+      margin-top: 2.4rem;
+      animation: fadeUp .55s .42s var(--ease) both;
+    }
+ 
+    .hero-proof {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.6rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      animation: fadeUp .55s .54s var(--ease) both;
+    }
+ 
+    .proof-faces {
+      display: flex;
+    }
+ 
+    .proof-faces img {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      object-fit: cover;
+      filter: saturate(.75);
+      margin-left: -9px;
+    }
+ 
+    .proof-faces img:first-child { margin-left: 0; }
+ 
+    .proof-meta { display: flex; flex-direction: column; gap: 1px; }
+ 
+    .proof-stars {
+      font-size: .65rem;
+      letter-spacing: .05em;
+      color: var(--accent);
+    }
+ 
+    .proof-stat {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .8rem;
+      color: var(--ink);
+    }
+ 
+    .proof-note { font-size: .7rem; color: var(--ink3); }
+ 
+    /* Hero visual */
+    .hero-visual {
+      flex-shrink: 0;
+      width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeUp .7s .25s var(--ease) both;
+    }
+ 
+    .hero-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+ 
+    .hero-card-img {
+      width: 100%; height: 230px;
+      object-fit: cover;
+      filter: saturate(.65);
+    }
+ 
+    .hero-card-body {
+      padding: 1.4rem 1.6rem 1.6rem;
+    }
+ 
+    .card-tag {
+      display: inline-block;
+      font-family: 'Syne Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      color: var(--accent);
+      background: var(--accent-pale);
+      border: 1px solid rgba(217,79,43,.15);
+      padding: .2rem .6rem;
+      border-radius: var(--r-sm);
+      margin-bottom: .75rem;
+    }
+ 
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      margin-bottom: .9rem;
+    }
+ 
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+ 
+    .card-author {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .75rem;
+      color: var(--ink2);
+    }
+ 
+    .card-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--accent-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: .58rem;
+      font-weight: 700;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+ 
+    .card-rating {
+      display: flex; align-items: center; gap: .3rem;
+      font-family: 'Syne Mono', monospace;
+      font-size: .68rem; color: var(--ink3);
+    }
+ 
+    .card-rating svg { width: 11px; height: 11px; fill: var(--accent); }
+ 
+    /* Mini stat cards */
+    .hero-mini-row {
+      display: flex;
+      gap: .85rem;
+    }
+ 
+    .hero-mini {
+      flex: 1;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+ 
+    .mini-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .35rem;
+    }
+ 
+    .mini-icon svg { width: 15px; height: 15px; fill: currentColor; }
+    .mini-icon.orange { background: var(--accent-pale); color: var(--accent); }
+    .mini-icon.teal   { background: var(--teal-pale);   color: var(--teal); }
+ 
+    .mini-val {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      line-height: 1;
+    }
+ 
+    .mini-lbl { font-size: .68rem; color: var(--ink3); }
+ 
+    /* ════════════════════════════════
+       LOGOS STRIP
+    ════════════════════════════════ */
+    .logos {
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+ 
+    .logos-inner {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      overflow: hidden;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+ 
+    .logos-lbl {
+      font-family: 'Syne Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+ 
+    .logos-divider { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+ 
+    .logo-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      letter-spacing: -.01em;
+      color: var(--ink3);
+      transition: color .18s;
+      flex-shrink: 0;
+    }
+ 
+    .logo-name:hover { color: var(--ink); }
+ 
+    /* ════════════════════════════════
+       FEATURES SECTION
+    ════════════════════════════════ */
+    .features {
+      padding: 6rem 0;
+    }
+ 
+    .features-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 3.5rem;
+      flex-wrap: wrap;
+    }
+ 
+    .features-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+ 
+    .feat-card {
+      background: var(--white);
+      flex: 1 1 300px;
+      padding: 2.2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      transition: background .22s;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .feat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .32s var(--ease);
+    }
+ 
+    .feat-card:hover { background: var(--bg); }
+    .feat-card:hover::before { transform: scaleX(1); }
+ 
+    .feat-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--r-md);
+      background: var(--accent-pale);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .3rem;
+    }
+ 
+    .feat-icon svg { width: 18px; height: 18px; fill: var(--accent); }
+    .feat-icon.teal { background: var(--teal-pale); }
+    .feat-icon.teal svg { fill: var(--teal); }
+ 
+    .feat-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+ 
+    .feat-desc { font-size: .85rem; color: var(--ink2); line-height: 1.78; }
+ 
+    .feat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: auto;
+      padding-top: .5rem;
+      transition: gap .18s;
+    }
+ 
+    .feat-link svg { width: 12px; height: 12px; fill: var(--accent); }
+    .feat-link:hover { gap: .6rem; }
+ 
+    /* ════════════════════════════════
+       HOW IT WORKS
+    ════════════════════════════════ */
+    .how {
+      padding: 6rem 0;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+ 
+    .how-inner {
+      display: flex;
+      gap: 5rem;
+      align-items: center;
+    }
+ 
+    .how-left {
+      flex: 1;
+      max-width: 460px;
+    }
+ 
+    .how-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 2.5rem;
+    }
+ 
+    .how-step {
+      display: flex;
+      gap: 1.4rem;
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--border);
+      position: relative;
+    }
+ 
+    .how-step:last-child { border-bottom: 1px solid var(--border); }
+ 
+    .step-num {
+      font-family: 'Syne Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      color: var(--accent);
+      width: 28px;
+      padding-top: 3px;
+      flex-shrink: 0;
+    }
+ 
+    .step-content { flex: 1; }
+ 
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .92rem;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      margin-bottom: .3rem;
+    }
+ 
+    .step-desc { font-size: .83rem; color: var(--ink2); line-height: 1.72; }
+ 
+    /* How right: stacked cards mockup */
+    .how-right {
+      flex-shrink: 0;
+      width: 360px;
+      position: relative;
+    }
+ 
+    .how-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 1.8rem 2rem;
+      box-shadow: var(--shadow-md);
+    }
+ 
+    .how-card + .how-card {
+      margin-top: .85rem;
+    }
+ 
+    .how-card-head {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.2rem;
+    }
+ 
+    .how-card-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--r-sm);
+      background: var(--accent-pale);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+ 
+    .how-card-icon svg { width: 16px; height: 16px; fill: var(--accent); }
+    .how-card-icon.teal { background: var(--teal-pale); }
+    .how-card-icon.teal svg { fill: var(--teal); }
+ 
+    .how-card-label {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .88rem;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+ 
+    .how-card-sub {
+      font-size: .72rem;
+      color: var(--ink3);
+    }
+ 
+    .progress-bar {
+      height: 5px;
+      background: var(--bg2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+ 
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent), var(--accent2));
+    }
+ 
+    .progress-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Syne Mono', monospace;
+      font-size: .62rem;
+      color: var(--ink3);
+      margin-top: .45rem;
+    }
+ 
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+ 
+    .avatar-stack {
+      display: flex;
+    }
+ 
+    .avatar-stack img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--white);
+      object-fit: cover;
+      margin-left: -6px;
+      filter: saturate(.7);
+    }
+ 
+    .avatar-stack img:first-child { margin-left: 0; }
+ 
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .65rem;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-pale);
+      border: 1px solid rgba(30,138,122,.18);
+      padding: .25rem .65rem;
+      border-radius: 999px;
+    }
+ 
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+ 
+    /* ════════════════════════════════
+       STATS BAND
+    ════════════════════════════════ */
+    .stats-band {
+      padding: 5rem 0;
+    }
+ 
+    .stats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+ 
+    .stat-item {
+      flex: 1 1 180px;
+      background: var(--white);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+      transition: background .22s;
+    }
+ 
+    .stat-item:hover { background: var(--bg); }
+ 
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.8rem;
+      letter-spacing: -.04em;
+      color: var(--ink);
+      line-height: 1;
+    }
+ 
+    .stat-num span { color: var(--accent); }
+ 
+    .stat-desc {
+      font-size: .82rem;
+      color: var(--ink2);
+      line-height: 1.6;
+      max-width: 180px;
+    }
+ 
+    /* ════════════════════════════════
+       TESTIMONIALS
+    ════════════════════════════════ */
+    .testimonials {
+      padding: 6rem 0;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+ 
+    .testi-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+ 
+    .testi-card {
+      flex: 1 1 260px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.8rem 1.8rem 1.6rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: box-shadow .22s, transform .22s;
+    }
+ 
+    .testi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+ 
+    .testi-stars { color: var(--accent); font-size: .7rem; letter-spacing: .04em; }
+ 
+    .testi-quote {
+      font-size: .88rem;
+      color: var(--ink);
+      line-height: 1.78;
+      font-style: italic;
+      flex: 1;
+    }
+ 
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding-top: .8rem;
+      border-top: 1px solid var(--border);
+    }
+ 
+    .testi-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: saturate(.7);
+      flex-shrink: 0;
+    }
+ 
+    .testi-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .82rem;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+ 
+    .testi-role { font-size: .72rem; color: var(--ink3); }
+ 
+    /* ════════════════════════════════
+       PRICING
+    ════════════════════════════════ */
+    .pricing {
+      padding: 6rem 0;
+    }
+ 
+    .pricing-head { text-align: center; margin-bottom: 3.5rem; }
+    .pricing-head .section-label { justify-content: center; }
+    .pricing-head .section-sub { margin: .9rem auto 0; }
+ 
+    .pricing-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: stretch;
+    }
+ 
+    .price-card {
+      flex: 1 1 240px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      transition: box-shadow .22s, transform .22s;
+    }
+ 
+    .price-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+ 
+    .price-card.featured {
+      background: var(--ink);
+      border-color: var(--ink);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .price-card.featured::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(217,79,43,.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+ 
+    .price-badge {
+      position: absolute;
+      top: 1.2rem; right: 1.4rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      padding: .22rem .7rem;
+      border-radius: 999px;
+    }
+ 
+    .price-tier {
+      font-family: 'Syne Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink2);
+    }
+ 
+    .featured .price-tier { color: rgba(253,252,250,.5); }
+ 
+    .price-amount {
+      display: flex;
+      align-items: baseline;
+      gap: .25rem;
+      margin: .4rem 0;
+    }
+ 
+    .price-currency {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+ 
+    .featured .price-currency { color: var(--bg); }
+ 
+    .price-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 3rem;
+      letter-spacing: -.04em;
+      line-height: 1;
+      color: var(--ink);
+    }
+ 
+    .featured .price-num { color: var(--bg); }
+ 
+    .price-cadence {
+      font-size: .75rem;
+      color: var(--ink3);
+    }
+ 
+    .featured .price-cadence { color: rgba(253,252,250,.4); }
+ 
+    .price-desc {
+      font-size: .83rem;
+      color: var(--ink2);
+      line-height: 1.7;
+      padding-bottom: .8rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: .5rem;
+    }
+ 
+    .featured .price-desc { color: rgba(253,252,250,.55); border-color: rgba(255,255,255,.08); }
+ 
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      flex: 1;
+    }
+ 
+    .price-features li {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .83rem;
+      color: var(--ink);
+    }
+ 
+    .featured .price-features li { color: rgba(253,252,250,.75); }
+ 
+    .price-features li svg {
+      width: 14px; height: 14px;
+      fill: var(--teal);
+      flex-shrink: 0;
+    }
+ 
+    .featured .price-features li svg { fill: var(--accent); }
+ 
+    .price-features li.dimmed { color: var(--ink3); }
+    .price-features li.dimmed svg { fill: var(--border2); }
+ 
+    .price-cta {
+      margin-top: 1.5rem;
+    }
+ 
+    .price-cta .btn { width: 100%; }
+ 
+    .featured .btn-primary {
+      background: var(--accent);
+    }
+ 
+    /* ════════════════════════════════
+       CTA BAND
+    ════════════════════════════════ */
+    .cta-band {
+      padding: 5.5rem 0;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .cta-band::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+ 
+    .cta-band::after {
+      content: '';
+      position: absolute; top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 500px; height: 300px;
+      background: radial-gradient(ellipse, rgba(217,79,43,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+ 
+    .cta-inner {
+      position: relative; z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+ 
+    .cta-eyebrow {
+      font-family: 'Syne Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+ 
+    .cta-h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      color: var(--bg);
+    }
+ 
+    .cta-h2 em { font-style: italic; color: var(--accent); }
+ 
+    .cta-sub {
+      font-size: .95rem;
+      color: rgba(247,244,238,.5);
+      max-width: 440px;
+      line-height: 1.75;
+    }
+ 
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .8rem;
+      justify-content: center;
+      margin-top: .5rem;
+    }
+ 
+    .btn-cta-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(217,79,43,.4);
+    }
+ 
+    .btn-cta-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(217,79,43,.45); }
+ 
+    .btn-cta-outline {
+      background: transparent;
+      color: rgba(247,244,238,.7);
+      border: 1.5px solid rgba(255,255,255,.15);
+    }
+ 
+    .btn-cta-outline:hover { border-color: rgba(255,255,255,.35); color: var(--bg); transform: translateY(-2px); }
+ 
+    .cta-note {
+      font-size: .72rem;
+      color: rgba(247,244,238,.3);
+    }
+ 
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 4rem 0 2rem;
+    }
+ 
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+ 
+    .footer-brand {
+      flex: 1;
+      min-width: 200px;
+      max-width: 280px;
+    }
+ 
+    .footer-brand-logo {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+ 
+    .footer-tagline {
+      font-size: .83rem;
+      color: var(--ink2);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+ 
+    .footer-social {
+      display: flex;
+      gap: .5rem;
+    }
+ 
+    .social-btn {
+      width: 34px; height: 34px;
+      border-radius: var(--r-sm);
+      background: var(--white);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink2);
+      transition: background .15s, color .15s, border-color .15s;
+    }
+ 
+    .social-btn svg { width: 14px; height: 14px; fill: currentColor; }
+    .social-btn:hover { background: var(--bg3); color: var(--ink); border-color: var(--border2); }
+ 
+    .footer-col { flex: 1; min-width: 130px; }
+ 
+    .footer-col-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .78rem;
+      letter-spacing: .02em;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+ 
+    .footer-col-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+ 
+    .footer-col-links a {
+      font-size: .82rem;
+      color: var(--ink2);
+      transition: color .15s;
+    }
+ 
+    .footer-col-links a:hover { color: var(--ink); }
+ 
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.8rem;
+    }
+ 
+    .footer-copy {
+      font-family: 'Syne Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .06em;
+      color: var(--ink3);
+    }
+ 
+    .footer-legal {
+      display: flex;
+      gap: 1.5rem;
+    }
+ 
+    .footer-legal a {
+      font-size: .72rem;
+      color: var(--ink3);
+      transition: color .15s;
+    }
+ 
+    .footer-legal a:hover { color: var(--ink2); }
+ 
+    /* ════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .4; }
+    }
+ 
+    /* ════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ════════════════════════════════ */
+ 
+    /* ── Tablet 960px ── */
+    @media (max-width: 960px) {
+      .container { padding: 0 2rem; }
+ 
+      .nav-links { display: none; }
+      .nav-login { display: none; }
+      .hamburger { display: flex; }
+      .nav-right .btn { display: none; }
+ 
+      .hero { padding: 3.5rem 0 3rem; }
+      .hero-inner { flex-direction: column; gap: 3rem; }
+      .hero-content { max-width: 100%; }
+ 
+      .hero-visual {
+        width: 100%;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+ 
+      .hero-card { flex: 1; }
+      .hero-card-img { height: 200px; }
+      .hero-mini-row { flex-direction: column; width: 140px; flex-shrink: 0; }
+ 
+      .how-inner { flex-direction: column; gap: 3rem; }
+      .how-left { max-width: 100%; }
+      .how-right { width: 100%; }
+ 
+      .footer-brand { max-width: 100%; }
+    }
+ 
+    /* ── Mobile 640px ── */
+    @media (max-width: 640px) {
+      .container { padding: 0 1.25rem; }
+ 
+      .hero { padding: 2.5rem 0 2rem; }
+ 
+      .hero-h1 { font-size: clamp(2.5rem, 10vw, 3.5rem); }
+ 
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn { width: 100%; }
+ 
+      .hero-visual { flex-direction: column; }
+      .hero-mini-row { flex-direction: row; width: 100%; }
+      .hero-mini { flex: 1; }
+ 
+      .hero-proof { flex-direction: column; align-items: flex-start; gap: .75rem; }
+ 
+      .features { padding: 4rem 0; }
+      .features-head { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+ 
+      .how { padding: 4rem 0; }
+ 
+      .stats-band { padding: 4rem 0; }
+      .stat-num { font-size: 2.2rem; }
+ 
+      .testimonials { padding: 4rem 0; }
+ 
+      .pricing { padding: 4rem 0; }
+      .pricing-grid { flex-direction: column; }
+      .price-card { flex: unset; }
+ 
+      .cta-band { padding: 4rem 0; }
+      .cta-actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; }
+      .cta-actions .btn { width: 100%; }
+ 
+      footer { padding: 3rem 0 1.5rem; }
+      .footer-col { min-width: 45%; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: .8rem; }
+ 
+      .logos-inner { gap: 1.5rem; }
+      .logos-divider { display: none; }
+    }
+ 
+    /* ── Small 380px ── */
+    @media (max-width: 380px) {
+      .container { padding: 0 1rem; }
+      .hero-h1 { font-size: 2.2rem; }
+      .hero-mini-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+ 
+  <!-- ══════════════════ NAV ══════════════════ -->
+  <header>
+    <nav class="nav">
+      <div class="container">
+        <div class="nav-inner">
+ 
+          <a href="#" class="nav-brand">
+            <div class="brand-mark">
+              <svg viewBox="0 0 16 16"><path d="M8 1L14.5 13H1.5L8 1Z"/></svg>
+            </div>
+            <span class="brand-name">Luma</span>
+          </a>
+ 
+          <ul class="nav-links">
+            <li><a href="#features" class="active">Product</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Docs</a></li>
+          </ul>
+ 
+          <div class="nav-right">
+            <a href="#" class="nav-login">Log in</a>
+            <a href="#" class="btn btn-primary">Get started free</a>
+            <button class="hamburger" id="hamburger" aria-label="Open menu">
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+ 
+        </div>
+      </div>
+ 
+      <!-- Mobile drawer -->
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="#features">Product</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#">Blog</a>
+        <a href="#">Docs</a>
+        <div class="mobile-menu-footer">
+          <a href="#" class="btn btn-outline">Log in</a>
+          <a href="#" class="btn btn-primary">Get started</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+ 
+  <main>
+ 
+    <!-- ══════════════════ HERO ══════════════════ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+ 
+          <!-- Left -->
+          <div class="hero-content">
+            <div class="hero-kicker">
+              <div class="kicker-dot">
+                <svg viewBox="0 0 16 16"><path d="M8 2l1.5 4.5H14l-3.5 2.5 1.5 4.5L8 11l-4 2.5 1.5-4.5L2 6.5h4.5z"/></svg>
+              </div>
+              <span class="kicker-text">Introducing Luma 2.0 — now with AI</span>
+            </div>
+ 
+            <h1 class="hero-h1">
+              Design
+              <span class="italic">faster,</span>
+              <span class="outline">together.</span>
+            </h1>
+ 
+            <p class="hero-p">
+              Luma gives your team a shared creative workspace — real-time
+              collaboration, AI-assisted layouts, and instant developer
+              handoff. Ship beautiful products in half the time.
+            </p>
+ 
+            <div class="hero-actions">
+              <a href="#" class="btn btn-primary">
+                <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                Start for free
+              </a>
+              <a href="#" class="btn btn-outline">Watch demo</a>
+            </div>
+ 
+            <div class="hero-proof">
+              <div class="proof-faces">
+                <img src="https://i.pravatar.cc/64?img=11" alt=""/>
+                <img src="https://i.pravatar.cc/64?img=27" alt=""/>
+                <img src="https://i.pravatar.cc/64?img=44" alt=""/>
+                <img src="https://i.pravatar.cc/64?img=55" alt=""/>
+              </div>
+              <div class="proof-meta">
+                <span class="proof-stars">★★★★★</span>
+                <span class="proof-stat">12,000+ teams</span>
+                <span class="proof-note">already designing with Luma</span>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Right: visual -->
+          <div class="hero-visual">
+            <div class="hero-card">
+              <img class="hero-card-img" src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80" alt="Design workspace"/>
+              <div class="hero-card-body">
+                <span class="card-tag">FEATURED PROJECT</span>
+                <p class="card-title">Mobile banking redesign — 2024</p>
+                <div class="card-meta">
+                  <div class="card-author">
+                    <div class="card-avatar">SJ</div>
+                    <span>Sara J. &amp; team</span>
+                  </div>
+                  <div class="card-rating">
+                    <svg viewBox="0 0 16 16"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                    4.9
+                  </div>
+                </div>
+              </div>
+            </div>
+ 
+            <div class="hero-mini-row">
+              <div class="hero-mini">
+                <div class="mini-icon orange">
+                  <svg viewBox="0 0 16 16"><path d="M8 1L15 13H1L8 1Z"/></svg>
+                </div>
+                <div class="mini-val">48h</div>
+                <div class="mini-lbl">Avg. delivery</div>
+              </div>
+              <div class="hero-mini">
+                <div class="mini-icon teal">
+                  <svg viewBox="0 0 16 16"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </div>
+                <div class="mini-val">99%</div>
+                <div class="mini-lbl">Uptime SLA</div>
+              </div>
+            </div>
+          </div>
+ 
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ LOGOS ══════════════════ -->
+    <div class="logos">
+      <div class="container">
+        <div class="logos-inner">
+          <span class="logos-lbl">Trusted by</span>
+          <div class="logos-divider"></div>
+          <span class="logo-name">Stripe</span>
+          <span class="logo-name">Notion</span>
+          <span class="logo-name">Linear</span>
+          <span class="logo-name">Vercel</span>
+          <span class="logo-name">Figma</span>
+          <span class="logo-name">Loom</span>
+          <span class="logo-name">Retool</span>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ══════════════════ FEATURES ══════════════════ -->
+    <section class="features" id="features">
+      <div class="container">
+        <div class="features-head">
+          <div>
+            <div class="section-label">Features</div>
+            <h2 class="section-title">Everything your<br/>team needs</h2>
+          </div>
+          <p class="section-sub">From wireframes to production-ready assets — Luma handles every stage of the design process in one place.</p>
+        </div>
+ 
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg viewBox="0 0 20 20"><path d="M10 2L2 7v6l8 5 8-5V7L10 2z"/></svg>
+            </div>
+            <h3 class="feat-title">Real-time collaboration</h3>
+            <p class="feat-desc">Invite your entire team to edit simultaneously. See cursors, comments, and changes as they happen — no refreshing required.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zM9 7l4 3-4 3V7z"/></svg>
+            </div>
+            <h3 class="feat-title">AI layout assistant</h3>
+            <p class="feat-desc">Describe what you need in plain English. Luma's AI drafts layouts, suggests components, and generates variants in seconds.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon teal">
+              <svg viewBox="0 0 20 20"><path d="M5 5h10v10H5zM3 3h14v14H3z"/></svg>
+            </div>
+            <h3 class="feat-title">Instant dev handoff</h3>
+            <p class="feat-desc">One-click export to clean CSS, React, or Tailwind. Developers get specs, tokens, and assets without waiting for a separate handoff.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9V9h2v4zm0-6H9V5h2v2z"/></svg>
+            </div>
+            <h3 class="feat-title">Design system hub</h3>
+            <p class="feat-desc">Manage tokens, components, and documentation in one place. Changes propagate everywhere automatically.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon teal">
+              <svg viewBox="0 0 20 20"><path d="M4 12l4 4 8-8"/></svg>
+            </div>
+            <h3 class="feat-title">Version history</h3>
+            <p class="feat-desc">Every change is saved. Roll back to any version, fork branches, and compare designs side-by-side with full context.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg viewBox="0 0 20 20"><path d="M10 2l2 6h6l-5 4 2 6-5-4-5 4 2-6L2 8h6z"/></svg>
+            </div>
+            <h3 class="feat-title">Smart prototyping</h3>
+            <p class="feat-desc">Build interactive prototypes with logic, conditionals, and real data. Share a link and let stakeholders click through.</p>
+            <a href="#" class="feat-link">Learn more <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ HOW IT WORKS ══════════════════ -->
+    <section class="how" id="how">
+      <div class="container">
+        <div class="how-inner">
+ 
+          <div class="how-left">
+            <div class="section-label">How it works</div>
+            <h2 class="section-title">From idea to<br/>shipped in days</h2>
+            <p class="section-sub">A workflow built for speed without sacrificing quality.</p>
+ 
+            <div class="how-steps">
+              <div class="how-step">
+                <span class="step-num">01</span>
+                <div class="step-content">
+                  <h3 class="step-title">Create your workspace</h3>
+                  <p class="step-desc">Set up a project, import your brand tokens, and invite your team. Takes under 3 minutes.</p>
+                </div>
+              </div>
+              <div class="how-step">
+                <span class="step-num">02</span>
+                <div class="step-content">
+                  <h3 class="step-title">Design with AI assistance</h3>
+                  <p class="step-desc">Use the AI assistant to draft layouts, generate copy, and explore variants at speed.</p>
+                </div>
+              </div>
+              <div class="how-step">
+                <span class="step-num">03</span>
+                <div class="step-content">
+                  <h3 class="step-title">Collaborate in real time</h3>
+                  <p class="step-desc">Bring in stakeholders for feedback with live comments. No more review-by-email chaos.</p>
+                </div>
+              </div>
+              <div class="how-step">
+                <span class="step-num">04</span>
+                <div class="step-content">
+                  <h3 class="step-title">Hand off and ship</h3>
+                  <p class="step-desc">One click exports clean code to your devs. Inspect specs, download assets, and close tickets.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="how-right">
+            <div class="how-card">
+              <div class="how-card-head">
+                <div class="how-card-icon">
+                  <svg viewBox="0 0 16 16"><path d="M8 1L15 13H1L8 1Z"/></svg>
+                </div>
+                <div>
+                  <div class="how-card-label">Brand Sprint — Q4</div>
+                  <div class="how-card-sub">Last edited 2 min ago</div>
+                </div>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+              <div class="progress-lbl"><span>72% complete</span><span>Due Dec 15</span></div>
+            </div>
+ 
+            <div class="how-card">
+              <div class="how-card-head">
+                <div class="how-card-icon teal">
+                  <svg viewBox="0 0 16 16"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                </div>
+                <div>
+                  <div class="how-card-label">Team collaboration</div>
+                  <div class="how-card-sub">4 members online</div>
+                </div>
+              </div>
+              <div class="avatar-row">
+                <div class="avatar-stack">
+                  <img src="https://i.pravatar.cc/56?img=32" alt=""/>
+                  <img src="https://i.pravatar.cc/56?img=45" alt=""/>
+                  <img src="https://i.pravatar.cc/56?img=12" alt=""/>
+                  <img src="https://i.pravatar.cc/56?img=67" alt=""/>
+                </div>
+                <div class="live-badge">
+                  <div class="live-dot"></div>
+                  Live
+                </div>
+              </div>
+            </div>
+ 
+            <div class="how-card">
+              <div class="how-card-head">
+                <div class="how-card-icon">
+                  <svg viewBox="0 0 16 16"><path d="M2 3h12v10H2z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 7h6M5 10h4"/></svg>
+                </div>
+                <div>
+                  <div class="how-card-label">AI suggestions ready</div>
+                  <div class="how-card-sub">3 layout variants generated</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:.5rem;">
+                <a href="#" class="btn btn-primary" style="flex:1; font-size:.72rem; padding:.6rem .8rem;">Apply</a>
+                <a href="#" class="btn btn-outline" style="flex:1; font-size:.72rem; padding:.6rem .8rem;">Review</a>
+              </div>
+            </div>
+          </div>
+ 
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ STATS ══════════════════ -->
+    <section class="stats-band">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-num">12<span>k+</span></div>
+            <div class="stat-desc">Teams shipping products with Luma every month</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">4<span>×</span></div>
+            <div class="stat-desc">Faster design-to-dev handoff vs. traditional tools</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">99<span>%</span></div>
+            <div class="stat-desc">Uptime SLA with enterprise-grade reliability</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">#<span>1</span></div>
+            <div class="stat-desc">Rated design platform on G2, 2024</div>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ TESTIMONIALS ══════════════════ -->
+    <section class="testimonials">
+      <div class="container">
+        <div class="section-label">Testimonials</div>
+        <h2 class="section-title">Loved by design<br/>teams worldwide</h2>
+ 
+        <div class="testi-grid">
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-quote">"Luma completely changed how our design team works. The real-time collaboration alone saved us hours of back-and-forth every week."</p>
+            <div class="testi-author">
+              <img class="testi-avatar" src="https://i.pravatar.cc/72?img=47" alt=""/>
+              <div>
+                <div class="testi-name">Maria Chen</div>
+                <div class="testi-role">Head of Design, Stripe</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-quote">"The AI assistant is genuinely useful — not a gimmick. It drafts layouts that actually make sense for our brand, and we tweak from there."</p>
+            <div class="testi-author">
+              <img class="testi-avatar" src="https://i.pravatar.cc/72?img=33" alt=""/>
+              <div>
+                <div class="testi-name">James Okoye</div>
+                <div class="testi-role">Product Designer, Notion</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-quote">"Dev handoff used to be a two-day process. With Luma it's a single click. Our engineers stopped complaining about missing specs."</p>
+            <div class="testi-author">
+              <img class="testi-avatar" src="https://i.pravatar.cc/72?img=19" alt=""/>
+              <div>
+                <div class="testi-name">Priya Nair</div>
+                <div class="testi-role">Engineering Lead, Linear</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ PRICING ══════════════════ -->
+    <section class="pricing" id="pricing">
+      <div class="container">
+        <div class="pricing-head">
+          <div class="section-label">Pricing</div>
+          <h2 class="section-title">Simple, honest pricing</h2>
+          <p class="section-sub">No seat taxes. No surprise add-ons. Cancel any time.</p>
+        </div>
+ 
+        <div class="pricing-grid">
+          <!-- Free -->
+          <div class="price-card">
+            <div class="price-tier">Starter</div>
+            <div class="price-amount">
+              <span class="price-currency">$</span>
+              <span class="price-num">0</span>
+              <span class="price-cadence">/ mo</span>
+            </div>
+            <p class="price-desc">Everything you need to get started on personal and small projects.</p>
+            <ul class="price-features">
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>3 active projects</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>2 collaborators</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Basic components</li>
+              <li class="dimmed"><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>AI assistant</li>
+              <li class="dimmed"><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Dev handoff</li>
+            </ul>
+            <div class="price-cta"><a href="#" class="btn btn-outline">Get started free</a></div>
+          </div>
+ 
+          <!-- Pro (featured) -->
+          <div class="price-card featured" style="position:relative;">
+            <span class="price-badge">Most popular</span>
+            <div class="price-tier">Pro</div>
+            <div class="price-amount">
+              <span class="price-currency">$</span>
+              <span class="price-num">19</span>
+              <span class="price-cadence">/ mo per seat</span>
+            </div>
+            <p class="price-desc">For growing teams that need full features and unlimited projects.</p>
+            <ul class="price-features">
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Unlimited projects</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Unlimited collaborators</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Full component library</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>AI assistant (unlimited)</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Developer handoff</li>
+            </ul>
+            <div class="price-cta"><a href="#" class="btn btn-primary">Start 14-day trial</a></div>
+          </div>
+ 
+          <!-- Enterprise -->
+          <div class="price-card">
+            <div class="price-tier">Enterprise</div>
+            <div class="price-amount">
+              <span class="price-num" style="font-size:2rem;">Custom</span>
+            </div>
+            <p class="price-desc">SSO, audit logs, SLA guarantees, and a dedicated success manager.</p>
+            <ul class="price-features">
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Everything in Pro</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>SSO / SAML</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Audit logs</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>99.99% uptime SLA</li>
+              <li><svg viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Dedicated support</li>
+            </ul>
+            <div class="price-cta"><a href="#" class="btn btn-outline">Talk to sales</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- ══════════════════ CTA BAND ══════════════════ -->
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-inner">
+          <span class="cta-eyebrow">Get started today</span>
+          <h2 class="cta-h2">Your team's next great<br/><em>design starts here.</em></h2>
+          <p class="cta-sub">Join 12,000 teams already shipping faster with Luma. Free to start, no credit card required.</p>
+          <div class="cta-actions">
+            <a href="#" class="btn btn-cta-primary btn">
+              <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+              Start for free
+            </a>
+            <a href="#" class="btn btn-cta-outline btn">Book a demo</a>
+          </div>
+          <span class="cta-note">No credit card required · Free 14-day trial on Pro</span>
+        </div>
+      </div>
+    </section>
+ 
+  </main>
+ 
+  <!-- ══════════════════ FOOTER ══════════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-top">
+ 
+        <div class="footer-brand">
+          <div class="footer-brand-logo">
+            <div class="brand-mark">
+              <svg viewBox="0 0 16 16"><path d="M8 1L14.5 13H1.5L8 1Z"/></svg>
+            </div>
+            <span class="brand-name">Luma</span>
+          </div>
+          <p class="footer-tagline">The design platform for modern teams. Collaborate, iterate, and ship with confidence.</p>
+          <div class="footer-social">
+            <a href="#" class="social-btn" aria-label="Twitter">
+              <svg viewBox="0 0 16 16"><path d="M14 2.5s-1 .5-2 .5c-.9-1-2.5-1-3.5 0S7 5.5 7 7c-2.5 0-4.5-1.5-6-3.5 0 0-.5 1.5.5 3-.5 0-1-.5-1-.5s0 2 2 3c-.5.5-1 .5-1 .5s.5 1.5 2.5 2C3.5 13 2 13 2 13s1.5 1 4 1c4.8 0 8-4 8-8V5.5c.5-.5 1.5-1.5 1.5-1.5l-1.5-1.5z"/></svg>
+            </a>
+            <a href="#" class="social-btn" aria-label="GitHub">
+              <svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 00-2.2 13.6c.3.1.4-.1.4-.3V13c-1.8.4-2.2-.9-2.2-.9-.3-.8-.7-1-1-1-.5-.3 0-.3 0-.3.5 0 .8.5.8.5.5.9 1.4.6 1.7.5 0-.4.2-.6.4-.8-1.4-.1-2.8-.7-2.8-3.1 0-.7.2-1.2.6-1.7 0-.2-.3-.8 0-1.6 0 0 .5-.2 1.6.6A5.5 5.5 0 018 4.8c.5 0 1 .1 1.5.2 1.1-.8 1.6-.6 1.6-.6.3.8 0 1.4 0 1.6.4.5.6 1 .6 1.7 0 2.4-1.4 3-2.8 3.1.2.2.4.6.4 1.1v1.6c0 .2.1.4.4.3A7 7 0 008 1z"/></svg>
+            </a>
+            <a href="#" class="social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 16 16"><path d="M2 2h3v11H2zM3.5 1a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM6 5h2.7v1.5S9.3 5 11 5c2.2 0 3 1.5 3 3.5V13h-3V9c0-1-.3-1.7-1.2-1.7S8 8 8 9v4H6V5z"/></svg>
+            </a>
+          </div>
+        </div>
+ 
+        <div class="footer-col">
+          <div class="footer-col-title">Product</div>
+          <ul class="footer-col-links">
+            <li><a href="#">Features</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Changelog</a></li>
+            <li><a href="#">Roadmap</a></li>
+            <li><a href="#">Integrations</a></li>
+          </ul>
+        </div>
+ 
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <ul class="footer-col-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Community</a></li>
+            <li><a href="#">Templates</a></li>
+            <li><a href="#">Status</a></li>
+          </ul>
+        </div>
+ 
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <ul class="footer-col-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Security</a></li>
+          </ul>
+        </div>
+ 
+      </div>
+ 
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2024 Luma Inc. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+ 
+    </div>
+  </footer>
+ 
+  <script>
+    // Hamburger toggle
+    const btn = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('open');
+    });
+ 
+    // Close menu on link click
+    menu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => menu.classList.remove('open'));
+    });
+  </script>
+ 
+</body>
+</html>

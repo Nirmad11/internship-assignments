@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Task List - React</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+        .app { max-width: 600px; margin: 0 auto; }
+        .header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+        }
+        .header h1 { margin: 0; font-size: 2.5rem; }
+        .task-input { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 30px; 
+        }
+        .task-input input { 
+            flex: 1; 
+            padding: 15px; 
+            font-size: 1.1rem; 
+            border: none; 
+            border-radius: 10px; 
+            outline: none; 
+        }
+        .add-btn { 
+            padding: 15px 25px; 
+            background: #00b894; 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 1.1rem; 
+            cursor: pointer; 
+            transition: background 0.3s; 
+        }
+        .add-btn:hover { background: #00a085; }
+        .add-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .tasks-list { 
+            background: white; 
+            border-radius: 20px; 
+            padding: 30px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+        }
+        .task-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 15px; 
+            margin: 10px 0; 
+            background: #f8f9fa; 
+            border-radius: 10px; 
+            transition: all 0.3s; 
+        }
+        .task-item:hover { transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .task-text { flex: 1; font-size: 1.2rem; margin: 0; }
+        .delete-btn { 
+            padding: 10px 15px; 
+            background: #e17055; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            margin-left: 10px; 
+            transition: background 0.3s; 
+        }
+        .delete-btn:hover { background: #d63031; }
+        .empty { text-align: center; color: #999; font-style: italic; padding: 40px; }
+        .stats { text-align: center; margin-bottom: 20px; color: #666; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [tasks, setTasks] = useState([]);
+            const [inputValue, setInputValue] = useState('');
+
+            const addTask = () => {
+                if (inputValue.trim()) {
+                    setTasks([...tasks, { 
+                        id: Date.now(), 
+                        text: inputValue.trim(), 
+                        completed: false 
+                    }]);
+                    setInputValue('');
+                }
+            };
+
+            const deleteTask = (id) => {
+                setTasks(tasks.filter(task => task.id !== id));
+            };
+
+            const toggleComplete = (id) => {
+                setTasks(tasks.map(task => 
+                    task.id === id 
+                        ? { ...task, completed: !task.completed }
+                        : task
+                ));
+            };
+
+            const tasksRemaining = tasks.filter(task => !task.completed).length;
+
+            return (
+                <div className="app">
+                    <header className="header">
+                        <h1>📝 Dynamic Task List</h1>
+                        <p className="stats">Tasks remaining: <strong>{tasksRemaining}</strong> / {tasks.length}</p>
+                    </header>
+
+                    <div className="task-input">
+                        <input
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            placeholder="Add a new task..."
+                            onKeyPress={(e) => e.key === 'Enter' && addTask()}
+                        />
+                        <button 
+                            className="add-btn" 
+                            onClick={addTask}
+                            disabled={!inputValue.trim()}
+                        >
+                            Add Task
+                        </button>
+                    </div>
+
+                    <div className="tasks-list">
+                        {tasks.length === 0 ? (
+                            <p className="empty">No tasks yet. Add one above! 🚀</p>
+                        ) : (
+                            tasks.map((task) => (
+                                <div key={task.id} className="task-item">
+                                    <span 
+                                        className="task-text"
+                                        style={{ 
+                                            textDecoration: task.completed ? 'line-through' : 'none',
+                                            opacity: task.completed ? 0.6 : 1
+                                        }}
+                                    >
+                                        {task.text}
+                                    </span>
+                                    <button 
+                                        className="delete-btn"
+                                        onClick={() => deleteTask(task.id)}
+                                    >
+                                        🗑️ Delete
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

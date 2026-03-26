@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Signup Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .field {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            margin: 5px 0 0 0;
+        }
+        .ok {
+            color: green;
+            font-size: 14px;
+            margin: 5px 0 0 0;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #result {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Interactive Signup Form</h2>
+    <form id="signupForm">
+        <div class="field">
+            <label for="name">Full Name:</label>
+            <input id="name" type="text" placeholder="Enter your full name">
+            <p id="nameError" class="error"></p>
+        </div>
+        <div class="field">
+            <label for="email">Email:</label>
+            <input id="email" type="email" placeholder="name@example.com">
+            <p id="emailError" class="error"></p>
+        </div>
+        <div class="field">
+            <label for="password">Password:</label>
+            <input id="password" type="password" placeholder="At least 8 characters">
+            <p id="passwordError" class="error"></p>
+        </div>
+        <div class="field">
+            <label for="confirm">Confirm Password:</label>
+            <input id="confirm" type="password" placeholder="Repeat password">
+            <p id="confirmError" class="error"></p>
+        </div>
+        <button type="submit">Create Account</button>
+    </form>
+    <p id="result"></p>
+
+    <script>
+        const form = document.getElementById("signupForm");
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const passInput = document.getElementById("password");
+        const confirmInput = document.getElementById("confirm");
+        const nameError = document.getElementById("nameError");
+        const emailError = document.getElementById("emailError");
+        const passError = document.getElementById("passwordError");
+        const confirmError = document.getElementById("confirmError");
+        const result = document.getElementById("result");
+
+        function showError(el, message) {
+            el.textContent = message;
+            el.className = "error";
+        }
+
+        function showSuccess(el, message) {
+            el.textContent = message;
+            el.className = "ok";
+        }
+
+        function clearError(el) {
+            el.textContent = "";
+        }
+
+        function validateName() {
+            const value = nameInput.value.trim();
+            if (value.length < 2) {
+                showError(nameError, "Name must be at least 2 characters.");
+                return false;
+            }
+            showSuccess(nameError, "Valid name!");
+            return true;
+        }
+
+        function validateEmail() {
+            const value = emailInput.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value)) {
+                showError(emailError, "Enter a valid email address.");
+                return false;
+            }
+            showSuccess(emailError, "Valid email!");
+            return true;
+        }
+
+        function validatePassword() {
+            const value = passInput.value;
+            if (value.length < 8) {
+                showError(passError, "Password must be at least 8 characters.");
+                return false;
+            }
+            showSuccess(passError, "Strong password!");
+            return true;
+        }
+
+        function validateConfirm() {
+            const pass = passInput.value;
+            const confirm = confirmInput.value;
+            if (confirm !== pass) {
+                showError(confirmError, "Passwords do not match.");
+                return false;
+            }
+            showSuccess(confirmError, "Passwords match!");
+            return true;
+        }
+
+        function validateForm() {
+            return validateName() && validateEmail() && validatePassword() && validateConfirm();
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            result.textContent = "";
+            result.className = "";
+            if (validateForm()) {
+                result.textContent = "🎉 Form is valid! Account created successfully.";
+                result.className = "ok";
+                form.reset();
+            } else {
+                result.textContent = "Please fix the errors above.";
+                result.className = "error";
+            }
+        });
+
+        // Real-time validation on input
+        [nameInput, emailInput, passInput, confirmInput].forEach(input => {
+            input.addEventListener("input", () => {
+                if (input === nameInput) validateName();
+                if (input === emailInput) validateEmail();
+                if (input === passInput) validatePassword();
+                if (input === confirmInput) validateConfirm();
+            });
+        });
+    </script>
+</body>
+</html>
